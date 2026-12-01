@@ -96,8 +96,10 @@ The single wrapper around flowTorch.
 
 ## `src/dmdsim/app/figures.py`
 
-Figure and `ColumnDataSource` builders; no application logic. Each creator returns
-the figure plus the data source (and extras where needed):
+Figure and `ColumnDataSource` builders; no application logic. All figures
+build with `title=None` — the canvas title is replaced by the HTML figure
+header of the explainer block (see `_explainer` in `main.py`). Each creator
+returns the figure plus the data source (and extras where needed):
 
 - `create_eigenvalue_figure()` — eigenvalue scatter, unit circle, hover with mode
   index/λ/f/σ; markers carry per-point pair colors and selection emphasis via the
@@ -319,10 +321,15 @@ silences flowTorch's INFO logging at import time.
   (guards for programmatic restores), `_themed_divs` (registered
   theme-dependent elements — Divs AND buttons/toggles: kinds `"btn"`
   (accent via `accent_button_styles`), `"btn_default"`, `"btn_primary"`),
-  `_style_widget` (per-widget theming: custom properties + shadow-root
-  stylesheets for inputs/sliders, `bar_color` for sliders; called from
-  `_apply_theme` over `layout_root.references()` — `doc.models` is empty at
-  the initial call — and from `_weight_box` for the per-fit rebuilt weight
+  `_explainers` (the explainer blocks: header Div + try-chip Div + how-to
+  Div + the copy parts, regenerated on theme switches; built via
+  `_explainer`, dynamic essences updated via `_update_explainer_essence` —
+  e.g. the live probe position of the prediction figure), `_canvas_notes`
+  (in-canvas teaching labels: λᵗ-plane decay/growth note, space–time map
+  λ_w/T chip), `_style_widget` (per-widget theming: custom properties +
+  shadow-root stylesheets for inputs/sliders, `bar_color` for sliders; called
+  from `_apply_theme` over `layout_root.references()` — `doc.models` is empty
+  at the initial call — and from `_weight_box` for the per-fit rebuilt weight
   sliders), and the stored stylesheets
   `_page_sheet`/`_tab_sheet`/`_mode_tab_sheet` (created once; a theme switch
   regenerates their `css`).
@@ -345,29 +352,32 @@ silences flowTorch's INFO logging at import time.
   created here.
 - `_build_layout`: application bar (title "DMD Playground" + dark-mode
   `Switch`) above `Tabs(tabs_location="left")`: "Start" (default landing tab:
-  DMD in a nutshell incl. the prediction sentence, workflow rows with
-  per-step-accent Open buttons navigating via `_make_goto`, tips), "1 ·
-  Signal" (composition + grid/noise + DMD fit with Run/reset on the left,
-  signal animation on the right), "2 · Eigenvalues" (one control row:
-  eigenvalue number, sort, |b| gain, unit-circle lock, reset; eigenvalue
-  plane + λᵗ dynamics), "3 · Spectrum" (reset button, amplitude spectrum +
-  growth-direction plane σ over c side by side), "4 · Mode shapes" (control
-  row: eigenvalue number + "standing ←→ traveling" morph sliders, reset;
-  nested sub-tabs: Shape & propagation (TWO grouped subplots — quadratures
-  Re + Im + faded fitted-Im reference in one axes and the traveling wave,
-  615×340, shared x-range, constant y-ruler sized by the fit, direction arrow
-  scaling with the net propagation t·|c| (hidden for standing waves),
-  direction readout + time slider + play below) / Phase), "5 ·
-  Reconstruction" (control row with time slider/play/reset, the weight-slider
-  grid, the time-curves figure, hints + readout), "6 · Prediction" (control
-  row: prediction steps + probe + reset; the original-vs-prediction forecast
-  figure (1150×420, outside 3-column legend); slider + play + readout row;
-  the error figure (1150×280) below — both time axes width-aligned; two
-  hints). All panels stay alive while hidden; the layout root, main tabs, and
-  nested tabs are stored for in-place theming. The root is NOT added here —
-  `__init__` adds it after `_apply_theme`/`_attach_callbacks` (bokeh resolves
-  incoming events via the models subscribed at attach time; `on_click` after
-  `add_root` never fires).
+  the DMD pipeline as a clickable stage-button flow with a one-line math
+  summary, workflow rows with per-step-accent Open buttons navigating via
+  `_make_goto`, tips), "1 · Signal" (composition + grid/noise + DMD fit with
+  Run/reset on the left, the explainer block of the signal animation on the
+  right), "2 · Eigenvalues" (one control row: eigenvalue number, sort, |b|
+  gain, unit-circle lock, reset; explainer blocks + eigenvalue plane + λᵗ
+  dynamics), "3 · Spectrum" (reset button, explainer blocks + amplitude
+  spectrum + growth-direction plane σ over c side by side), "4 · Mode shapes"
+  (control row: eigenvalue number + "standing ←→ traveling" morph sliders,
+  reset; nested sub-tabs: Shape & propagation (TWO explainer blocks with
+  grouped subplots — quadratures Re + Im + faded fitted-Im reference in one
+  axes and the traveling wave, 615×340, shared x-range, constant y-ruler
+  sized by the fit, direction arrow scaling with the net propagation t·|c|
+  (hidden for standing waves), direction readout + time slider + play below) /
+  Phase (explainer block)), "5 · Reconstruction" (control row with time
+  slider/play/reset, the mode-weights explainer block above the weight-slider
+  grid, the field explainer block + time-curves figure, readout + expander
+  row), "6 · Prediction" (control row: prediction steps + probe + reset; the
+  original-vs-prediction explainer block + forecast figure (1150×420, outside
+  3-column legend); slider + play + readout row; the prediction-error
+  explainer block + error figure (1150×280) below — both time axes
+  width-aligned). All panels stay alive while hidden; the layout root, main
+  tabs, and nested tabs are stored for in-place theming. The root is NOT added
+  here — `__init__` adds it after `_apply_theme`/`_attach_callbacks` (bokeh
+  resolves incoming events via the models subscribed at attach time;
+  `on_click` after `add_root` never fires).
 - `_attach_callbacks`: parameter widgets → `_on_parameter_change` (refit on
   auto-rerun, otherwise mark stale); Run button → `_run_dmd`; reset buttons →
   `_reset_signal_parameters` (panel 1) and `_reset_to_fit` (panels 2–6);
@@ -513,7 +523,8 @@ silences flowTorch's INFO logging at import time.
     time, and prediction views.
   - `_on_theme_switch` / `_apply_theme`: in-place theming — restyles the
     registered figures and Divs (headers, hints, info boxes, workflow entries,
-    buttons), updates the theme-dependent renderer colors, and regenerates the
+    buttons), regenerates the explainer blocks and the in-canvas teaching
+    notes, updates the theme-dependent renderer colors, and regenerates the
     stored stylesheets' `css`. No rebuild: the active panel and all widget
     states are preserved (`doc.clear()` is forbidden — it wipes session
     callbacks).

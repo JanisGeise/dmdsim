@@ -1257,3 +1257,179 @@ computed-style probes (inputs `#e8eaed` on `#1e1e1e`, accent Open buttons,
 primary Run DMD, dark reset/play, dark slider track/handle/fill, themed
 switch); vision review of all seven dark tabs (all clean) and all seven light
 tabs (no regressions; light buttons/inputs/sliders/switches correct).
+
+## 2026-10-30 — README restructure with panel screenshots (user request)
+
+The README was restructured for the student audience (limited GitHub/Linux
+experience) and now carries tracked screenshots:
+
+- New section order: Installation → Run the GUI → Tests → License → Internal
+  documentation. The core-library Usage section was removed entirely (the
+  playground is the interface; the core stays documented in
+  `documentation/modules.md`).
+- Installation now includes the clone steps for dmdsim AND the flowTorch fork
+  (`git clone https://github.com/JanisGeise/flowtorch.git ../flowtorch` — the
+  fork is public; upstream FlowModelingControl/flowtorch is NOT what dmdsim is
+  developed against) plus the four venv/pip commands from the old Setup
+  section, with short comments per step.
+- The long panel descriptions in Run the GUI were replaced by seven light-theme
+  screenshots with one-line captions; a compact closing paragraph keeps the
+  essentials (reset buttons, hints, "?" tooltips, light/dark switch, auto-stop
+  server).
+- `Repository` and `Roadmap` sections removed per user decision — plans and
+  completed-step status live only internally (PLAN.md untracked,
+  documentation/, steps.md untracked). AGENTS.md records the README scope rule
+  so the sections are not re-added later.
+- Screenshots: `docs/images/*.webp` (tracked, ~350 KB total; light theme,
+  cropped to the content bounding box + margin — the viewport captures carry
+  large empty page areas right/bottom — downscaled to ≤1200 px, WebP q85,
+  vision-checked for legibility and complete edges). The crop+convert step is
+  `run/crop_screenshots.py` (exact non-white mask: a per-row pixel threshold
+  higher than zero drops sparse rows such as text descenders and slices the
+  crop). Regenerate when the UI changes visibly (see AGENTS.md README-scope
+  bullet).
+
+## 2026-10-30 — flowTorch from upstream via requirements.txt (user request)
+
+The setup no longer relies on the user's flowTorch fork:
+
+- `requirements.txt` pins flowTorch to an upstream commit
+  (`flowtorch-fluid @ git+https://github.com/FlowModelingControl/flowtorch.git@56ec0ce…`).
+  Gotchas recorded: the PyPI release is outdated (0.8 vs upstream main 1.10.1),
+  and upstream renamed the DISTRIBUTION to `flowtorch-fluid` while the import
+  package stays `flowtorch` — a naive `flowtorch @ git+…` fails with
+  "inconsistent name: expected 'flowtorch', but metadata has 'flowtorch-fluid'".
+- README install simplified to clone + venv + `pip install -r requirements.txt
+  -e .` (single pip command; no flowTorch clone step), with the venv activated
+  and plain `pip` used throughout for beginner familiarity; pyproject comment
+  updated.
+- Verified end-to-end in a FRESH venv (student path): install → 20 tests pass →
+  headless app build OK, all against upstream 1.10.1 (the dev venv still runs
+  the fork 1.3 editable — both pass the suite; switching the dev venv is left
+  to the user, the two installs must not be mixed in one venv).
+- AGENTS.md (overview, environment, check-flowTorch-first) and
+  documentation/modules.md packaging section updated.
+
+## 2026-10-30 — Light-mode switch/slider contrast fix (user report)
+
+The dark-mode Switch (OFF state) was nearly invisible in the light theme
+(bar `#e8eaed` + white knob on the white page — "faint smudge", 2/10
+visibility), and the light slider track/fill (#fafafa/#e6e6e6) were too faint
+as well (the first inspection crop showed a zero-width fill — the t-slider
+sits at 0; the filled morph slider confirmed the fill/track distinction after
+the fix).
+
+- Light theme values (styling.py `_LIGHT`): `switch_off_bar` #e8eaed →
+  #9aa0a6 (dark knob pops), `slider_bar` #fafafa → #dadce0 (the grid gray),
+  `slider_connect` #e6e6e6 → #9aa0a6 (same mid gray as the dark theme's fill —
+  consistent across themes), `slider_handle`/`slider_handle_border`
+  #ffffff/#d9d9d9 → #5f6368 (solid dark knob — the white handle was hard to
+  see on the light track). Dark theme values unchanged.
+- Switch knob colors swapped to match the slider-handle philosophy (knob
+  contrasts with the theme): light OFF knob #ffffff → #131313 (the white knob
+  read as invisible next to the white page), dark ON knob #131313 → #ffffff
+  (white knob on the #8ab4f8 bar). Verified 4x crops in both themes: knob
+  clearly visible, clean intentional look, label readable.
+- Verified: pytest 20 passed; 4x/3x zoom crops of the switch and the filled
+  morph slider — switch 9/10 "modern, intentional UI element", fill clearly
+  distinct from the track, no heavy/ugly artifacts; README screenshots in
+  `docs/images/` regenerated from the new captures.
+
+## 2026-10-30 — Public-release pre-flight (user request)
+
+Checks and additions before making the repository public:
+
+- **Python version claim corrected**: the pinned numpy 2.5.4/scipy 1.18.1/
+  bokeh 3.10.1 all require Python >= 3.12 (checked the PyPI metadata), so the
+  README's "3.10 or newer" was wrong — README now says 3.12+ and
+  `pyproject.toml` `requires-python = ">=3.12"` (a 3.10/3.11 student would
+  have hit a confusing resolver error). torch 2.14.1+cpu wheels exist up to
+  cp315, but only 3.12 is tested.
+- **Windows note** in the README installation: not tested yet; the lecture
+  uses WSL, where the Linux commands work as-is.
+- **Feedback section** added at the end of the README (invite issues: bugs,
+  confusion reports, teaching ideas).
+- **Go-public scans**: AGENTS.md/README/documentation contain no secrets or
+  critical personal information (only the public repo name); git history
+  (26 commits, single author janis.geise@tu-dresden.de) contains no ignored
+  or private files, no large blobs, and no secrets (the only "key"/"token"
+  matches are LICENSE boilerplate and a steps.md note that pushing used
+  browser auth). The author email becomes publicly visible with the repo —
+  accepted by the user (same identity as the public flowTorch fork).
+
+## 2026-10-30 — README course references removed (user request)
+
+The README no longer mentions the ML-CFD course: the description paragraph
+ends with the flowTorch delegation and the transparency note only names
+TU Dresden/ScaDS.AI. AGENTS.md (README-scope bullet) now instructs agents to
+keep the README course-agnostic — present the project as a general
+interactive DMD teaching tool; the origin/audience context stays in
+AGENTS.md and PLAN.md (untracked).
+
+## 2026-10-30 — M6a: explainer blocks pilot (panels 1–2, user-approved plan)
+
+The long hint captions (300–700 chars, 12 px muted walls of prose) are
+replaced by a layered explanation system — decided in a plan round with the
+user (4-layer design, HTML figure headers replacing canvas titles, hover note
++ expandable boxes, English, redistribute/dedup copy strategy):
+
+- **Figure header (replaces the canvas title)**: tinted bar with the technical
+  title (accent), an essence sentence (weight 500), and a CSS-only hover note
+  (2–4 lines, absolute overlay above the figure — the header host carries a
+  z-index so the note paints over the canvas). No callbacks needed.
+- **Try chip**: accent background, page-bg text, always visible — 1–2
+  imperative experiments per figure.
+- **"How to read ▸" expander**: native `<details>` (spike-verified inside a
+  Bokeh Div, zero callbacks) with de-prosed encoding bullets and the optional
+  background paragraph styled as a pro-tip block (box bg + accent left
+  border).
+- **Copy (redistribute, don't delete)**: recurring concepts single-sourced —
+  the shared-cursor explanation now lives only in panel 1's bullets; drag/
+  lock/refit semantics in the eigenvalue-plane bullets; the growth-semantics
+  explainer ("Why |λ| and not σ?" — teaching concepts III item 1) is the
+  eigenvalue-plane background. _HINT_EIGENVALUES, _HINT_DYNAMICS, and
+  _HINT_SIGNAL_ANIMATION were dissolved into the new blocks.
+- **Implementation**: `styling.py` gained `figure_header_html`, `try_chip_html`,
+  and `howto_html` (pure HTML builders from theme colors); `main.py` gained
+  `_explainer` (builds + registers the three Divs in `_explainers`, width-
+  matched to the figure) and regenerates their HTML in `_apply_theme`; the
+  three pilot figures (signal, eigenvalue plane, λᵗ dynamics) now build with
+  `title=None` and `style_figure` guards the title styling.
+- **Spikes** (passed, then removed): `<details>` toggles natively inside a
+  Bokeh Div; CSS `:hover` notes work inside the shadow DOM; Playwright-
+  verified closed/open states.
+- **Verified**: pytest 20 passed; headless build + both theme switches; 3 explainer
+  blocks registered; vision review of light+dark, hover and expanded states —
+  after two fixes (essence weight 500; pro-tip block styling) all states
+  rated FIXED. Panels 3–6 rollout is M6b; start-panel flow + in-canvas
+  annotations M6c.
+
+## 2026-10-30 — M6b + M6c: explainer rollout completed (user-approved plan)
+
+- **M6b (panels 3–6)**: explainer blocks for all remaining figures — spectrum
+  (+ the negative-frequency pro-tip, teaching concepts III item 4), growth ↔
+  direction (canonical home of c = −2πf/κ), quadratures (+ the Im-reduction
+  semantics pro-tip, item 3), traveling wave, arg(φ), space–time map, field
+  at current time, mode weights (block without figure, above the sliders),
+  original vs. prediction (the essence carries the LIVE probe x — the dynamic
+  canvas title moved into the explainer header via
+  `_update_explainer_essence`), and prediction error. All 12 figures now
+  build with `title=None`; the old `_HINT_*` constants are fully dissolved
+  (including the pre-existing dead `_HINT_MODE`).
+- **M6c**: the Start panel's nutshell prose became a clickable pipeline flow —
+  six accent stage buttons (1 · signal → 2 · eigenvalues λ → 3 · spectrum |b|
+  → 4 · modes φ → 5 · rebuild → 6 · predict) with → arrows, a one-line math
+  summary (X → A ≈ X′X⁺ → λ, φ, b → φᵢbᵢλᵢᵗ rebuild/predict), workflow rows,
+  and tips; in-canvas teaching notes added ("inward spiral = decay · outward
+  = growth" in the λᵗ plane, "λ_w ↔ horizontal · T ↕ vertical" chip on the
+  space–time map) — theme colors updated via `_canvas_notes`.
+- **Review-driven fixes**: essence weight 500, pro-tip block styling
+  (box bg + accent left border), expander left padding (aligns with the
+  header text), copy shortened where side-by-side blocks would misalign
+  (headers/chips stay single-line).
+- **Verified**: pytest 20 passed; headless build + theme switches (13
+  explainer blocks, 2 canvas notes); `run/verify_gui_polish.py` updated to
+  the explainer-block nesting and the header-essence probe checks — all
+  passed; vision reviews of every panel in light + dark incl. hover and
+  expanded states (final light check: clean). Code review appended to
+  `run/reports/2026-10-30.md` (Review 14:35 — no new bugs).

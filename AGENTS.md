@@ -20,7 +20,7 @@ users are students who just heard the DMD lecture in the ML-CFD course
 - **GUI:** Bokeh 3.10 server application (`dmdsim/app/`).
 - **Docs:** `README.md` (usage), `PLAN.md` (untracked roadmap),
   `documentation/` (internal docs: `architecture.md`, `modules.md`, `steps.md`
-  (untracked) — keep them updated with every step), `run/reports/` (untracked review
+  (updated locally only, not committed)), `run/reports/` (untracked review
   reports), `ideas_for_review.txt` (user's idea list — see Workflow below).
 
 ## Environment and Commands
@@ -49,8 +49,8 @@ src/dmdsim/
 ├── core/quantities.py     # DMDResult: quantities, properties, sort(), pairs
 ├── core/synth.py          # synthesize() (reconstruction) + mirror_conjugates()
 └── app/                   # thin Bokeh layer
-    ├── figures.py         # figure/data-source builders (no logic)
-    ├── styling.py         # theme system (light/dark), palettes, CSS builders
+    ├── figures.py         # figure/data-source builders (no logic, no canvas titles)
+    ├── styling.py         # theme system (light/dark), palettes, CSS + explainer HTML builders
     └── main.py            # DMDPlayground: widgets, callbacks, layout, entry points
 ```
 
@@ -161,6 +161,17 @@ GUI-independent and numpy-only; keep it that way.
   (`_themed_divs` — Divs AND buttons/toggles) and both stored tab stylesheets
   + the page stylesheet; missed elements stay light in dark mode
   (user-visible bug).
+- **Explainer blocks (M6)**: every figure has an HTML header (title +
+  essence + CSS-only hover note) instead of a canvas title — figures build
+  with `title=None` and `style_figure` guards the title styling. Build new
+  figure blocks via `_explainer` (registers header/chip/expander in
+  `_explainers`, regenerated on theme switches); dynamic per-figure titles
+  go into the header essence via `_update_explainer_essence` (e.g. the live
+  probe position), NOT into a canvas title.
+- **HTML inside Bokeh Divs (spike-verified)**: native `<details>` toggles
+  work (zero callbacks), CSS `:hover` reveals work, and embedded `<style>`
+  blocks apply inside the Div's shadow root — used by the explainer blocks.
+  Keep such HTML text HTML-safe (escape `<`/`>`).
 - **CSS placeholder substitution** (`_TAB_CSS`/`_PAGE_CSS`/`_SLIDER_CSS`):
   replace longest keys first — `@PAGE` is a prefix of `@PAGETEXT` and
   `@HANDLE` of `@HANDLEBORDER`; naive dict order leaves literal `@` or

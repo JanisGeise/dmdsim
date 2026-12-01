@@ -24,7 +24,7 @@ dmdsim/
 │   ├── quantities.py  DMDResult — eigenvalues, modes, amplitudes, pairs
 │   └── synth.py       synthesize() + mirror_conjugates() — the playground math
 ├── app/        Bokeh server application (thin layer)
-│   ├── figures.py     figure/data-source builders
+│   ├── figures.py     figure/data-source builders (canvas-title-less; HTML headers via main.py)
 │   └── main.py        DMDPlayground: widgets, callbacks, layout, entry points
 └── tests/      pytest suite for the core (app layer intentionally untested)
 ```
@@ -150,13 +150,15 @@ Editing semantics (used by the GUI and available in the core):
 | `Tabs(tabs_location="left")` + Start panel | the sidebar holds a Start landing tab (DMD in a nutshell + workflow navigation) followed by the numbered steps; panels stay alive while hidden |
 | Pair colors across views | each conjugate eigenvalue pair shares one categorical color (`PAIR_PALETTE`, brighter `PAIR_PALETTE_DARK` in dark mode) so a physical mode is traceable across eigenvalue plane, λᵗ dynamics, spectrum, and reconstruction; unpaired modes are gray |
 | In-place theming | light/dark themes are applied without rebuilding: figures/Divs are restyled from `THEMES` and the stored stylesheets' `css` strings are regenerated. `doc.clear()` is forbidden (it wipes session callbacks); a `GlobalInlineStyleSheet` is injected once, so theme switches **recreate and re-attach** the stylesheet objects. Widget surfaces live inside shadow DOM: they are themed via CSS custom properties on the model plus per-widget shadow-root stylesheets (buttons via the `--default*`/`--primary*` families, form-control text and sliders via `stylesheets`, slider fill via `bar_color`) — see `styling.py` |
+| Layered explanations (M6) | every figure has an explainer block instead of caption text: an HTML header replaces the canvas title (technical title + one-line essence + CSS-only hover note), an always-visible "Try:" chip invites experiments, and a native `<details>` expander holds the encoding bullets and pro-tip background blocks. Copy is single-sourced across panels (shared cursor, pair colors, morph semantics each explained once); the Start panel shows the DMD pipeline as clickable stage buttons |
 | Editing semantics | dragged eigenvalues and |b| scale edits apply to the current fit and are fed back to the reconstruction live; unit-circle-locked drags are temporary (reset on eigenvalue selection); a refit restores the fitted values |
 
 ## Roadmap position
 
 See `PLAN.md` for milestones. M0 (setup), M1 (core), M2 (GUI), the GUI revise
-phase (M2R), M3 (interactive eigenvalue editing) and M4 (UX revision: start
-panel, light/dark themes, beginner labels) are done. The dark-mode revision
-(widget shadow-DOM theming: buttons, input text, sliders, switches, figure
-reference colors) is done; real 2D OpenFOAM data (M5) is deferred in the
-backlog; DMD variants and session save/load are further backlog items.
+phase (M2R), M3 (interactive eigenvalue editing), M4 (UX revision: start
+panel, light/dark themes, beginner labels), the dark-mode revision (widget
+shadow-DOM theming), and M6 (layered explanation redesign: explainer blocks
+on every figure, clickable DMD pipeline on the Start panel) are done. Real
+2D OpenFOAM data (M5) is deferred in the backlog; DMD variants and session
+save/load are further backlog items.

@@ -89,9 +89,10 @@ watch the prediction error grow.
 
 ![Prediction panel: forecast at the probe point and the RMS error](docs/images/prediction.webp)
 
-Every panel carries a **↺ reset** button, inline hints explain each quantity,
-every parameter has a **"?" tooltip**, and a **light/dark switch** sits in the
-application bar.
+Every panel carries a **↺ reset** button. Each figure has a one-line essence
+with a **Try:** suggestion, a short hover note, and an expandable **How to
+read** section; every parameter has a **"?" tooltip**; and a **light/dark
+switch** sits in the application bar.
 
 ## Tests
 
